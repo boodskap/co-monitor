@@ -1,0 +1,17 @@
+partdown 3
+part "Carbon monoxide cell" {
+  use case = part("case.part")
+  bought
+  designation "Winsen ME2-CO electrochemical cell, 20 mm across and 16.4 mm high"
+  mass 5 g
+  color "#e9e6dd"
+  // rough: the outside size is from the maker's page. The pins are a guess, so measure yours.
+  sketch can_plan on xy { can = circle(d: case.sensor_d) }
+  can = extrude(can_plan, 16.4 mm)
+  soft = chamfer(edges(can.top, can.sides), 0.6 mm)
+  sketch inlet_plan on can.top { inlet = circle(d: 5 mm) }
+  inlet = cut(inlet_plan, depth: 1 mm)
+  sketch pins_plan on xy { pins = repeat(circle(d: 1.5 mm), at: [[-6 mm, 0], [6 mm, 0]]) }
+  pins = extrude(pins_plan, 5 mm, down: true)
+  frame foot = place(can.bottom, at: [0, 0])
+}

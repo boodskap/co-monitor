@@ -1,0 +1,42 @@
+partdown 3
+part "Lid" {
+  use case = part("case.part")
+  material "PETG"
+  color "#ece9e1"
+  made by print(walls: 4, infill: 30)
+  or made by print(walls: 4, infill: 30), material "ASA"
+  let room = case.room
+  let width = room + 2.6 mm
+  // Covers the electronics bay, level with the pack's face
+  sketch plan on xy(21.6 mm) { outline = rect(82.8 mm, width, center: [0, 40.6 mm + width / 2]) }
+  plate = extrude(plan, 2 mm)
+  far_corners = fillet(edges(plate.back, plate.left + plate.right), 5 mm)
+  soft = chamfer(edges(plate.top, plate.sides + far_corners), 0.6 mm)
+  screws = hole(plate.top, at: [[-36.2 mm, 44.4 mm], [36.2 mm, 44.4 mm], [-36.2 mm, 38 mm + room], [36.2 mm, 38 mm + room]], d: 2.8 mm, countersink_d: 5 mm)
+  // Raised, vented hood over the carbon monoxide cell, which is taller than the case
+  sketch hood_plan on plate.top { hood = rect(26 mm, 26 mm, center: [-24.5 mm, 76 mm], corner: 3 mm) }
+  hood = extrude(hood_plan, 7 mm)
+  hood_edge = chamfer(edges(hood.top, hood.sides), 0.6 mm)
+  sketch hollow_plan on xy(29 mm) { hollow = rect(22.8 mm, 22.8 mm, center: [-24.5 mm, 76 mm], corner: 1.6 mm) }
+  hollow = cut(hollow_plan, depth: 8 mm)
+  sketch roof_vents_plan on hood.top { slots = repeat(rect(2 mm, 22.8 mm), at: [[-32.5 mm, 76 mm], [-28.5 mm, 76 mm], [-24.5 mm, 76 mm], [-20.5 mm, 76 mm], [-16.5 mm, 76 mm]]) }
+  roof_vents = cut(roof_vents_plan, depth: 2 mm)
+  sketch side_vents_plan on xz(-62 mm) { slots = repeat(rect(2 mm, 3.4 mm, corner: 0.9 mm), at: [[-32.5 mm, 26.6 mm], [-28.5 mm, 26.6 mm], [-24.5 mm, 26.6 mm], [-20.5 mm, 26.6 mm], [-16.5 mm, 26.6 mm]]) }
+  side_vents = cut(side_vents_plan, depth: 28 mm)
+  sketch end_vents_plan on yz(-10.5 mm) { slots = repeat(rect(2 mm, 3.4 mm, corner: 0.9 mm), at: [[68 mm, 26.6 mm], [72 mm, 26.6 mm], [76 mm, 26.6 mm], [80 mm, 26.6 mm], [84 mm, 26.6 mm]]) }
+  end_vents = cut(end_vents_plan, depth: 28 mm)
+  // Slots that let the buzzer be heard
+  sketch sound_plan on plate.top { slots = repeat(rect(2 mm, 9 mm, corner: 0.9 mm), at: [[-28.5 mm, 51.5 mm], [-22.5 mm, 51.5 mm], [-16.5 mm, 51.5 mm], [-10.5 mm, 51.5 mm], [-4.5 mm, 51.5 mm]]) }
+  sound_slots = cut(sound_plan)
+  // Hole for the test button, and its name
+  button_hole = hole(plate.top, at: [[4.7 mm, 51.5 mm]], d: 7.2 mm)
+  sketch words_plan on plate.top {
+    test = text("TEST", height: 5 mm, at: [12 mm, 49 mm], align: left)
+    name = text("CO", height: 12 mm, at: [0, 73 mm], align: left)
+    status = text("PROTOTYPE", height: 5 mm, at: [-3 mm, 63 mm], align: left)
+  }
+  words = cut(words_plan, depth: 0.6 mm)
+  frame button_seat = place(origin: [4.7 mm, 51.5 mm, 23.6 mm], z: [0, 0, 1])
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(plate.bottom, at: [0, 50 mm])
+}

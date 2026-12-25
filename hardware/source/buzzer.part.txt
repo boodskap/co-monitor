@@ -1,0 +1,15 @@
+partdown 3
+part "Buzzer board" {
+  bought
+  designation "Active buzzer board, 3.3 to 5 V, 3 pins"
+  mass 4 g
+  color "#2f6b4f"
+  // rough: outline only, sellers' boards differ a little
+  param x = 13 mm in 3..100 mm "Width"
+  param y = 32 mm in 3..100 mm "Length"
+  sketch plan on xy { outline = rect(x, y, corner: 1 mm) }
+  board = extrude(plan, 1.6 mm)
+  sketch can_plan on board.top { can = circle(d: 12 mm, center: [0, 8 mm]) }
+  can = extrude(can_plan, 9.5 mm)
+  frame foot = place(board.bottom, at: [0, 0])
+}

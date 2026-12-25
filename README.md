@@ -1,0 +1,266 @@
+# Carbon Monoxide Monitor
+
+A small box for the wall that beeps when its sensor reacts to carbon monoxide (CO), the poisonous gas without smell or colour that comes from burning fuel in too little air. It reports by radio too. You can print and build it yourself, to learn from or to develop further. It runs from a battery pack that snaps out to charge from a USB cable.
+
+> [!CAUTION]
+> **This is an uncertified proof of concept. It must not replace a certified carbon monoxide alarm.** Nobody has tested it with carbon monoxide, and nothing has been printed, wired or run on real boards yet. Do not rely on it to protect anybody.
+>
+> - **Never test it with real carbon monoxide.** That includes engine exhaust, burning charcoal, a smouldering fire and a gas bottle. It kills, and you can't smell it. Such tests belong in a laboratory that is equipped for them. There is a [harmless check of the electronics](#checking-it-without-gas) below.
+> - Have someone qualified check the design and the wiring before you use it.
+> - If you burn fuel indoors, buy a certified alarm.
+
+| Closed | Battery pack tipped out |
+|---|---|
+| ![The closed monitor: raised vents over the cell, a red test button, and the words CO and PROTOTYPE](docs/images/closed.png) | ![The battery pack tipped out of the case](docs/images/pack_out.png) |
+
+The case is 83 × 101 × 24 mm, and 31 mm at the vents.
+
+## If it sounds, or if people feel ill
+
+Behave as if the gas were real, also when you think that it is a false alarm. Headache, dizziness, nausea, weakness and confusion are typical signs, and several people or pets feeling ill at once is a strong one.
+
+1. Get everybody out into fresh air at once. Open doors and windows on the way, and turn off the geyser, stove, heater or generator only if that does not delay you.
+2. Call 112 from outside. Say that it may be carbon monoxide. Anybody who feels ill or has fainted needs medical help, also if they feel better outside.
+3. Do not go back in until someone qualified has said that you can, and do not use the appliance until it has been checked.
+
+## What it does
+
+- **Beeps by itself**, with or without the receiver. The alarm also runs while the radio is busy.
+- **Weighs level and time.** A high level sounds within about a minute, a lower one after 10 or 60 minutes. See [how it decides](#how-it-decides).
+- **Reports it** to the [LoRa Receiver](https://github.com/boodskap/lora-receiver), which can pass it on to [Boodskap](https://boodskap.io), an IoT platform. It can also report to a LoRaWAN gateway instead.
+- **Tests whether its cell is there**, every six hours and after a press of the button. If not, it chirps and reports `sensor_fault`.
+- **Keeps the alarm on when the battery is low**, and chirps until you charge it. Only its reports stop early.
+- **Has a button** that tests the sound, the radio and the cell's connection, and silences an alarm for five minutes. It can't silence a reading of 200 ppm or more.
+
+## What it can't do
+
+- **Measure.** The ppm figure is a cautious estimate from the cell's data sheet. No unit has been calibrated.
+- **Notice a worn-out cell.** The self-test shows that a cell is connected. It does **not** show that the cell still reacts to the gas.
+- **Work without its pack.** While the pack is out, there is no alarm at all, and nothing sounds to tell you.
+- **Tell gases apart.** Cells of this kind also react to some others, such as hydrogen, which inverter batteries give off while they charge, and alcohol vapour. Expect false alarms.
+- **Notice cooking gas, natural gas or smoke.**
+- **Watch the whole home.** One unit covers one room at best.
+- **Wake everybody.** Its beeper is small, and we have not measured how loud it is.
+- **Warn in its first five minutes** after the pack goes in, while the cell settles.
+
+## Parts and cost
+
+About **₹3,600** before delivery, if you have a phone charger and cable. Prices were in search results for Indian shops in December 2026, and those marked "est." are our estimates. The home receiver is separate and costs about ₹3,100. One receiver serves all your sensors.
+
+| Part | About ₹ |
+|---|---|
+| Seeed XIAO nRF52840 with Wio-SX1262 radio and antenna, sold as a kit ([Robocraze](https://robocraze.com/products/seeed-studio-xiao-nrf52840-module-wio-sx1262-kit-for-meshtastic)) | 1,519 |
+| Winsen ME2-CO electrochemical cell, **the 20 mm type and the bare cell, not a module** ([Rajiv Electronics](https://rajivelectronics.com/product/me2-co-electrochemical-carbon-monoxide-sensor)) | 1,003 |
+| Microchip MCP6042-I/P, a double amplifier in an 8-pin DIP case. We found no Indian price, so you may have to import it | 150 (est.) |
+| LiPo cell 103450, 3.7 V 1800 mAh, with protection board ([Probots](https://probots.co.in/3-7v-1800mah-lipo-battery-103450-open-ended.html)) | 339 |
+| Magnetic spring contact pair, 2-pin ([Probots](https://probots.co.in/2p-magnetic-spring-loaded-pogo-pin-male-female-connector-socket-2-54-mm-pitch-dip.html)) | 149 |
+| Push button PBS-110, normally open, 7 mm thread ([FlyRobo](https://www.flyrobo.in/pbs-110-push-button-switch-press-through-green)) | 29 |
+| Active buzzer board, 3.3 to 5 V ([Robocraze](https://robocraze.com/products/active-buzzer-module)) | 25 |
+| TP4056 charger board, USB-C, with protection: B+, B−, OUT+ and OUT− pads ([Robocraze](https://robocraze.com/products/tp4056-battery-charger-c-type-module-with-protection-1)) | 18 |
+| Metal film resistors, 1 %: 220 Ω, 2 × 10 kΩ, 2 × 100 kΩ, 1 MΩ, 10 MΩ. Ceramic capacitors: 4 × 100 nF | 40 (est.) |
+| Prototype board with holes, cut to about 35 × 25 mm, an 8-pin chip socket, and two single pin sockets that fit the cell's pins | 40 (est.) |
+| M2.5 × 8 mm screws: 3 pan head, 4 countersunk | 30 (est.) |
+| About 80 g of PETG or ASA filament | 95 (est.) |
+| Wire, heat-shrink tube, foam and mounting tape, epoxy | 170 (est.) |
+| For the check: a 1000 µF capacitor and one more 100 kΩ resistor | 15 (est.) |
+
+**Why this cell?** Carbon monoxide alarms commonly use electrochemical cells. They need no heating, so a battery lasts long, unlike with a heated MQ-7. A ready, factory-calibrated module (DFRobot SEN0466) was about ₹13,000 in India, and its 5 mA would empty this pack in under two weeks.
+
+## Printing
+
+> [!TIP]
+> Measure the cell, the spring contacts, the boards and the battery before you print. Their sellers do not state every size, and we could not open the cell's data sheet to check its pins. If yours differ, change `sensor_d`, `contact_l` and `contact_w` in [`case.part.txt`](hardware/source/case.part.txt) and `board_l` in [`pack.part.txt`](hardware/source/pack.part.txt). The pack is made for a cell of 50 × 34 × 10 mm and leaves about 2 mm above it, because these cells vary and swell a little with age. Do not press in a larger one.
+
+PETG or ASA, 4 walls, 0.2 mm layers. Not PLA: the battery's charger gets warm and the latch bends often. Nothing should need supports, and the files already lie the right way up. The roof of the vents bridges 23 mm.
+
+| File in [`hardware/stl`](hardware/stl) | Copies |
+|---|---|
+| `case.stl`, `lid.stl` | 1 each |
+| `pack_shell.stl`, `pack_cover.stl` | 1 each. **Print and build a second pack**, so that you can swap them |
+
+[`co_monitor_plate.3mf`](hardware/co_monitor_plate.3mf) holds all four together, set to PETG, and [`co_monitor.step`](hardware/co_monitor.step) is for changing them in a CAD program. The pack is the same as in our other indoor sensors.
+
+## Wiring
+
+![Wiring diagram with every part named](docs/images/wiring.png)
+
+Also as a [PDF to print](docs/wiring_diagram.pdf).
+
+| From | To |
+|---|---|
+| Battery pack +, − | XIAO BAT+, BAT− pads |
+| MCP6042 pin 8, pin 4 | 3V3, GND, with 100 nF between the two pins |
+| Pin 3 | 3V3 through 1 MΩ. GND through 100 kΩ, with 100 nF beside it |
+| Pin 2 | Pin 1 |
+| Pin 1 | The cell's C pin, through 220 Ω |
+| Pin 5 | Pin 3 through 10 kΩ, and D7 through 10 MΩ |
+| Pin 6 | The cell's W pin |
+| Pin 7 | Pin 6 through 100 kΩ, with 100 nF beside it |
+| Pin 7 | D0 through 10 kΩ, and 100 nF from D0 to GND |
+| Buzzer board VCC, GND, I/O | 3V3, GND, D6 |
+| Test button | D7 and GND |
+
+W is the working electrode, which some sheets call S, and C is the counter electrode. **Look up which pin is which in the sheet of the cell that you bought.** If they are swapped, the monitor can't notice the gas, and the self-test does not find that mistake.
+
+The radio board uses D1 to D5 and D8 to D10, so leave those free. The BAT pads are under the XIAO: solder that lead before the radio board covers them. The currents here are tiny, so clean the solder flux off the amplifier board.
+
+## Loading the firmware
+
+The program loads from the Arduino IDE over USB-C, before you close the case. **Fit the antenna before you power the radio.**
+
+1. In Preferences, add this board address: `https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json`
+2. In Boards Manager, install **Seeed nRF52 Boards**. In Library Manager, install **RadioLib 8.0.0**.
+3. Change the 16 numbers of `LINK_KEY` in [`config.h`](firmware/co_monitor/config.h) to the ones in your receiver. The key in this repository is public, so anybody could pose as your sensor with it. Do not publish yours. This prints a new one, if you have Python:
+   ```sh
+   python3 -c "import secrets; print(', '.join('0x%02X' % b for b in secrets.token_bytes(16)))"
+   ```
+4. Open `firmware/co_monitor`, choose **Seeed XIAO nRF52840**, and upload. If the port does not appear, press the reset button twice quickly.
+
+It beeps once when it starts. If it beeps all the time instead, your buzzer board works the other way round: change `BUZZER_ON` in `config.h` to `HIGH`.
+
+## Checking it without gas
+
+Do this on the table, **before** you plug in the cell. A capacitor and a resistor take its place, so there is no gas. It tests the electronics, the program and the radio. It does **not** show that the cell notices carbon monoxide.
+
+1. Put the 1000 µF capacitor into the cell's two sockets, plus side to W. Connect the battery pack. With a meter, D0 should be at about 0.33 V.
+2. Wait six minutes. The receiver shows `co_ppm` 0 and no `sensor_fault`.
+3. Connect 100 kΩ from the W socket to GND. After about a minute the alarm sounds, and the receiver shows `co_alarm` and about 220 ppm. The button can't silence it, because that is over 200.
+4. Take the resistor away. The alarm ends after three to four minutes.
+5. Take the capacitor away too, and press the button. It sounds the alarm for four seconds. About two minutes later the receiver shows `sensor_fault`, and it chirps every minute.
+
+If a step goes differently, do not use the unit until you have found out why. Never try to finish the check with real gas.
+
+## Putting it together
+
+![Inside of the case: the round cell in its own chamber at the back left, the buzzer in front of it, the radio and the amplifier board on the right](docs/images/inside.png)
+
+> [!WARNING]
+> **The cell holds acid.** Do not open, solder, drop or squeeze it. If it leaks, wear gloves, keep it off skin and eyes, rinse with plenty of water, and do not use it again. Keep it away from solvents, alcohol, glue fumes and silicone. Do not cover its opening.
+
+1. Let the printed parts and all glue air for a few days before you plug in the cell.
+2. Glue the spring half of the contacts into the case's tower, with its wires led out through the opening.
+3. Wire the pack: cell red to B+, black to B−, OUT+ and OUT− to the flat half of the contacts. Keep the cell's bare wires apart all the time, and do not solder onto the cell itself.
+4. **Before you glue the pack's contacts, check with a meter that plus meets plus, and that the magnets attract.** Let this half find its place on the other one, and then glue it. Screw on the pack's cover, and charge the pack until its light shows that it is full.
+5. Solder short wires to the two pin sockets, insulate them, and mark W and C. Lead them through the collar and out under the chamber's wall.
+6. Stick in the amplifier board, the buzzer under its slots, and the radio. Keep the antenna flat along the outer wall, away from the battery and outside the cell's chamber.
+7. Do the check above. Then push the sockets onto the cell's pins, W to W, and stand the cell in the collar with its opening up. If it is loose, put a turn of tape round its base.
+8. Fit the button into the lid and screw the lid on. Its vents keep the cell from falling out.
+9. Put the pack's two tabs into the slots, and press the other end down until it clicks.
+10. Press the button in fresh air. After a few minutes the receiver should show 0 ppm and no fault. If the monitor sounds in fresh air for more than ten minutes, take it out of use.
+
+### Where to put it
+
+Carbon monoxide mixes with the air of a room, so the height matters less than the place. Follow the advice that comes with certified alarms. Common points are:
+
+- In a room where fuel burns: on the wall at least 15 cm below the ceiling, above doors and windows, and 1 to 3 m away from the appliance to the side.
+- Where people sleep: at the height of their heads in bed.
+- Not in a bathroom or in steam, not next to a stove, window, fan or air conditioner, not behind a curtain, and not beside an inverter battery. For a gas geyser in a bathroom, the place is the room outside. The better answer is to have the geyser moved out of the bathroom.
+- Where children can't reach it. Two screws go through the back, behind the pack.
+
+## Setting it up
+
+1. Set up the [LoRa Receiver](https://github.com/boodskap/lora-receiver) and open its web page. The monitor has its own card there.
+2. Open the card's settings to give it a name and to change its settings.
+
+It reports every half hour, at once when something changes, and every two minutes during an alarm:
+
+| Name | Meaning |
+|---|---|
+| `co_alarm` | the alarm is on |
+| `sensor_fault` | the cell is missing, or its signal goes the wrong way |
+| `co_ppm` | a cautious estimate, up to 1000. Less than 10 is within the circuit's error and shows as 0. Left out during a fault and in the first five minutes |
+| `battery_mv`, `battery_low` | its battery |
+
+### Settings
+
+| Name | First value | Meaning |
+|---|---|---|
+| `period_s` | 1800 | Time between reports |
+| `high_co_ppm` | 50 | Level for the slow alarm, 10 to 400. A lower one makes all three alarms stricter. A higher one can't weaken the two fast ones |
+
+There is no setting that turns the sound off. Change these on the receiver's web page, over LoRaWAN, or by USB: connect the XIAO to a computer, open the Arduino IDE's Serial Monitor with line ending "New Line", and type `help`. Closing the Serial Monitor starts the monitor again, and then it cannot warn for five minutes.
+
+### What the sounds mean
+
+| Sound | Meaning |
+|---|---|
+| Four beeps, a pause, and again | Carbon monoxide alarm. The same for four seconds after a press of the button is the test |
+| A chirp every 10 seconds | An alarm that you have silenced. It sounds again after five minutes, or if the reading doubles or reaches 200 ppm |
+| A chirp every minute | The cell is missing or connected wrongly. **It can't warn now** |
+| Two chirps every minute | The battery is low |
+
+## Using a LoRaWAN gateway
+
+You need a LoRaWAN gateway in range and a network server, such as The Things Stack or ChirpStack 4. The firmware is set to India's IN865 band.
+
+1. Over USB, type `show` to see the DevEUI. Register it on your network server as an OTAA device, Class A, LoRaWAN 1.0.4 with regional parameters RP002-1.0.4, and then type:
+   ```
+   joineui 0000000000000000
+   appkey  <the 32 digits from the network server>
+   link lorawan
+   ```
+2. Paste [`lorawan/payload_formatter.js`](lorawan/payload_formatter.js) into the network server, for uplinks and downlinks.
+3. To change a setting, send a downlink on port 1, such as `{"high_co_ppm": 40}`. `{"link": "receiver"}` goes back to the home receiver.
+
+A gateway does not say whether it heard a report, and it limits how often a sensor may send. The home receiver is the better choice here.
+
+## How it decides
+
+The cell gives a tiny current that grows with the level of carbon monoxide. The amplifier turns it into a voltage, and the program reads that every five seconds.
+
+Cells differ. The published figure is 23 nanoamperes for each ppm, give or take 8, and the program assumes the weakest, 15. So a usual cell shows about half as much again as there really is, and the strongest about twice as much. This is on purpose, so that it warns early rather than late. An old or cold cell gives less, which uses up that margin.
+
+| The figure stays at | The alarm sounds after |
+|---|---|
+| 50 ppm or more | 60 minutes |
+| 100 ppm or more | 10 minutes |
+| 200 ppm or more | 1 minute |
+
+Time below a level counts back, so a short draught does not start it anew. The alarm ends after three minutes below 35 ppm. The times follow the pattern of the European standard EN 50291, which wants an alarm within 60 to 90 minutes at 50 ppm, 10 to 40 at 100 ppm and 3 at 300 ppm. **That is on paper only.** With a strong cell it may warn sooner than the standard allows, and nobody has tested any of it with gas. Lower levels over a long time can also harm, above all small children, pregnant women and people with heart disease, and this monitor may stay silent then.
+
+For the self-test, the program shifts the voltage on the cell by about 3 mV for half a second. A cell that is there answers with a current. How strongly a real ME2-CO answers is not published. In our simulation the test worked with cells from 1 mF to 500 mF, and a real one still has to confirm it.
+
+## Battery
+
+About **a year** on a charge, by calculation: roughly 3 to 4 mAh a day from about 1500 usable mAh, less what the cell loses by itself. This is not measured. Much depends on your buzzer board: if it has a light that stays on, remove that light, or the pack lasts only weeks. Alarms and a receiver that is out of reach also shorten it.
+
+**When it chirps twice a minute, swap in a charged second pack at once.** Don't leave the monitor without a pack while one charges. The words "NO PACK = NO ALARM" under the pack are there to remind you. When the pack is empty, the unit goes silent. To take the pack out, press the button at its end toward the pack, and lift that end. To put one in, tabs in first, then press the other end down until it clicks. You can also charge the pack in its place.
+
+> [!WARNING]
+> - Charge the pack where you can see it, on a hard surface, at room temperature. Its charger board gets warm, so keep the slots open.
+> - Do not use a swollen, dented or unprotected cell. If a pack bulges or its cover no longer sits flat, stop using it.
+> - Do not carry a loose pack with keys or coins. Its contacts are live.
+> - Some of these charger boards do not charge from a USB-C to USB-C cable. A USB-A to USB-C cable works.
+
+## More cautions
+
+- **Cells wear out.** Write the date on it. The maker's page speaks of seven years, but change it much sooner in a device that nobody has tested. Very dry or very damp air shortens its life.
+- **News needs power.** In a power cut the receiver, the Wi-Fi router and the internet box usually go off, and then only the beeps tell you. That is just when a generator may be running.
+- **Uploading a new program** has to finish within two minutes, because a watchdog starts the chip again when the alarm program stops. Pressing reset twice avoids that.
+- **Privacy.** Readings to the home receiver are signed, so they cannot be forged without your key, but they are not encrypted. LoRaWAN encrypts them.
+- **Radio rules.** The home link uses 865.4 MHz, in India's licence-exempt 865 to 868 MHz band. Other countries have other rules.
+
+## To make this a product
+
+It is meant as a starting point that a company can take further. A carbon monoxide alarm is a safety product, so most of that work is testing and approval.
+
+- **Test first, in a gas laboratory:** the response at several levels, and the time to alarm; heat, cold, dry and damp air; hydrogen, alcohol and other gases; drift over months. Then whether the self-test tells good cells from bad ones, the battery life, the loudness and the radio's range.
+- **Calibrate every unit** with a certified gas mixture, or use a cell whose own sensitivity is printed on it, as Figaro does with its TGS5141. Correct for temperature.
+- **Make failure visible:** count the cell's life down to a fixed end, keep a small reserve that sounds when the pack is taken out, and add a light that shows that it works. Short the cell while there is no power, so that it settles faster.
+- **Make it louder,** at least as loud as the standard asks.
+- **Electronics and case:** one circuit board with the amplifier guarded against leakage and radio noise, encryption on the home link, and a flame-retardant plastic such as UL 94 V-0.
+- **Look into:** EN 50291-1 (carbon monoxide alarms for homes), EN 50292 (where to put them) and UL 2034. Ask BIS and a test laboratory what applies in India. Also WPC equipment type approval for the radio, BIS registration for the cell (IS 16046 Part 2), UN 38.3 for shipping lithium cells, and the rules for battery and electronic waste. Rules change, so ask for the current list.
+
+## In this repository
+
+| Folder | What is in it |
+|---|---|
+| [`firmware/co_monitor`](firmware/co_monitor) | The program. `co_monitor.ino`, `co_watch.h` and `converter.h` are about carbon monoxide. `sensor_node.h` and `sensor_link.h` are shared with other sensor products and come from the [receiver's repository](https://github.com/boodskap/lora-receiver) |
+| [`lorawan`](lorawan) | Payload formatter for The Things Stack and ChirpStack |
+| [`hardware`](hardware) | STL, 3MF and STEP files, and the source of the 3D model in `source` |
+| [`docs`](docs) | Wiring diagram and pictures |
+| [`tests`](tests) | Checks that need no hardware: `tests/run.sh` runs the program against a simulated cell and amplifier |
+
+## License
+
+[MIT](LICENSE). The program uses [RadioLib](https://github.com/jgromes/RadioLib), which has an MIT license too.

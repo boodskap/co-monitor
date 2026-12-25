@@ -1,0 +1,111 @@
+partdown 3
+part "Case" {
+  material "PETG"
+  color "#ece9e1"
+  made by print(walls: 4, infill: 25)
+  or made by print(walls: 4, infill: 25), material "ASA"
+
+  param room = 56 mm in 56..70 mm "Width of the electronics bay"
+  // rough: contact sizes come from a seller's page. Measure yours and set them here and in the pack's cover.
+  param contact_l = 15.4 mm in 6..22 mm "Contact block length"
+  param contact_w = 4.6 mm in 3..8 mm "Contact block width"
+  // The pack lies in x -39..39, y 0.4..38.8, z 8..23.6. Everything here is drawn around it.
+  let wall = 2 mm
+  let height = 23.6 mm
+  let half_x = 41.4 mm
+  let far_y = 41.2 mm + room + wall
+  let mid_y = (far_y - wall) / 2
+
+  sketch plan on xy { outline = rect(2 * half_x, far_y + wall, center: [0, mid_y], corner: 5 mm) }
+  body = extrude(plan, height)
+  foot_edge = chamfer(edges(body.bottom, body.sides), 0.6 mm)
+  // Seat for the lid over the electronics
+  sketch seat_plan on xy(height) { seat = rect(100 mm, far_y, center: [0, 40.4 mm + far_y / 2]) }
+  lid_seat = cut(seat_plan, depth: 2 mm)
+  // Bay for the battery pack, and bay for the electronics
+  sketch pack_plan on xy(height) { bay = rect(78.8 mm, 39.2 mm, center: [0, 19.6 mm], corner: 3 mm) }
+  pack_bay = cut(pack_plan, depth: height - wall)
+  sketch room_plan on xy(height) { bay = rect(78.8 mm, room, center: [0, 41.2 mm + room / 2], corner: 3 mm) }
+  electronics_bay = cut(room_plan, depth: height - wall)
+
+  // Hinge end: a low wall with two slots that the pack's tabs go into
+  sketch low_end_plan on yz(-35.4 mm) { gap = rect(44.2 mm, 20 mm, center: [17.1 mm, 24 mm]) }
+  low_end = cut(low_end_plan, depth: 10 mm)
+  sketch slots_plan on yz(-39 mm) {
+    a = rect(9 mm, 3.2 mm, center: [10 mm, 10.4 mm])
+    b = rect(9 mm, 3.2 mm, center: [29 mm, 10.4 mm])
+  }
+  hinge_slots = cut(slots_plan, depth: 10 mm)
+  // Bevel on that wall that lets the pack tip up
+  sketch tip_plan on xz { bevel = polygon([[-39 mm, 12.6 mm], [-39.4 mm, 12.6 mm], [-40.7 mm, 14.1 mm], [-39 mm, 14.1 mm]]) }
+  tip_bevel = cut(tip_plan, depth: 39.2 mm)
+
+  // Latch end: a notch for the thumb, and a slot for the catch
+  sketch latch_plan on yz(50 mm) {
+    thumb = rect(16 mm, 20 mm, center: [15.5 mm, 26 mm])
+    catch = rect(12.5 mm, 3.8 mm, center: [15 mm, 10.9 mm])
+  }
+  latch_openings = cut(latch_plan, depth: 11 mm)
+  sketch lead_in_plan on xz(-7.5 mm) { bevel = polygon([[39 mm, 14.8 mm], [39.4 mm, 14.8 mm], [40.7 mm, 16.1 mm], [39 mm, 16.1 mm]]) }
+  lead_in = cut(lead_in_plan, depth: 16 mm)
+  // Notch at the USB socket, so that the pack can also be charged in place
+  sketch usb_plan on xz(5 mm) { notch = rect(15 mm, 20 mm, center: [-28 mm, 21 mm]) }
+  usb_notch = cut(usb_plan, depth: 5.2 mm)
+
+  // Bars that carry the pack, clear of the wires and the wall screws
+  sketch bars_plan on pack_bay.floor {
+    a = rect(2 mm, 24 mm, center: [12 mm, 19.6 mm])
+    b = rect(2 mm, 24 mm, center: [-15 mm, 19.6 mm])
+    c = rect(2 mm, 24 mm, center: [36.5 mm, 19.6 mm])
+  }
+  bars = extrude(bars_plan, 6 mm)
+  // Tower that the case's half of the contacts is glued into, with a way out for its wires
+  sketch tower_plan on pack_bay.floor { block = rect(contact_l + 4 mm, contact_w + 4 mm, center: [-28 mm, 16 mm]) }
+  tower = extrude(tower_plan, 5.6 mm)
+  sketch socket_plan on tower.top { hole = rect(contact_l, contact_w, center: [-28 mm, 16 mm]) }
+  socket = cut(socket_plan, depth: 5.6 mm)
+  sketch wire_plan on xz(-16 mm) { way = rect(5 mm, 3 mm, center: [-28 mm, 3.5 mm]) }
+  wire_way = cut(wire_plan, depth: 25.4 mm)
+
+  // Two wall screws, hidden behind the pack
+  wall_screws = hole(pack_bay.floor, at: [[-5 mm, 19.6 mm], [27 mm, 19.6 mm]], d: 4.5 mm)
+
+  // Read when the pack is out for charging
+  sketch reminder_plan on pack_bay.floor { words = text("NO PACK = NO ALARM", height: 4 mm, at: [4 mm, 33.6 mm], align: center) }
+  reminder = cut(reminder_plan, depth: 0.5 mm)
+
+  // Posts for the lid's screws
+  let posts = [[-36.2 mm, 44.4 mm], [36.2 mm, 44.4 mm], [-36.2 mm, 38 mm + room], [36.2 mm, 38 mm + room]]
+  sketch posts_plan on electronics_bay.floor { posts = repeat(rect(6.6 mm, 6.6 mm), at: posts) }
+  lid_posts = extrude(posts_plan, 19.6 mm)
+  lid_pilots = hole(lid_posts.top, at: posts, d: 2.1 mm, depth: 9 mm)
+
+  // Chamber for the carbon monoxide cell, open to the room and apart from the electronics
+  // rough: the cell is 20 mm across by its maker's page. Measure yours.
+  param sensor_d = 20 mm in 14..21 mm "Carbon monoxide cell diameter"
+  let sensor_at = [-24.5 mm, 76 mm]
+  sketch chamber_plan on electronics_bay.floor {
+    side = rect(1.6 mm, room - 19 mm, center: [-11 mm, 60.2 mm + (room - 19 mm) / 2])
+    end = rect(29.4 mm, 1.6 mm, center: [-24.9 mm, 61 mm])
+  }
+  chamber = extrude(chamber_plan, 19.4 mm)
+  // Collar that the sensor stands in, with room for its pins and wires below
+  sketch collar_plan on electronics_bay.floor { collar = circle(d: sensor_d + 5 mm, center: sensor_at) }
+  collar = extrude(collar_plan, 13 mm)
+  sketch seat_bore_plan on collar.top { bore = circle(d: sensor_d + 0.6 mm, center: sensor_at) }
+  seat_bore = cut(seat_bore_plan, depth: 5 mm)
+  sketch pins_bore_plan on collar.top { bore = circle(d: sensor_d - 3 mm, center: sensor_at) }
+  pins_bore = cut(pins_bore_plan, depth: 13 mm)
+  // Way out for the cell's wires, through the collar and under the chamber's wall
+  sketch wires_plan on xz(-59 mm) { way = rect(8 mm, 5 mm, center: [-24.5 mm, 4.5 mm]) }
+  wires_way = cut(wires_plan, depth: 10 mm)
+  // Vents in the two outer walls of the chamber
+  sketch far_vents_plan on xz(-(41.2 mm + room - 1 mm)) { slots = repeat(rect(2 mm, 12 mm, corner: 0.9 mm), at: [[-30 mm, 11 mm], [-26 mm, 11 mm], [-22 mm, 11 mm], [-18 mm, 11 mm], [-14 mm, 11 mm]]) }
+  far_vents = cut(far_vents_plan, depth: 10 mm)
+  sketch end_vents_plan on yz(-38 mm) { slots = repeat(rect(2 mm, 12 mm, corner: 0.9 mm), at: [[66 mm, 11 mm], [70 mm, 11 mm], [74 mm, 11 mm], [78 mm, 11 mm], [82 mm, 11 mm], [86 mm, 11 mm]]) }
+  end_vents = cut(end_vents_plan, depth: 10 mm)
+
+  frame sensor_seat = place(origin: [-24.5 mm, 76 mm, 10 mm], z: [0, 0, 1])
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}

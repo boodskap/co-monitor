@@ -1,0 +1,15 @@
+partdown 3
+part "Amplifier board" {
+  bought
+  designation "Prototype board with holes, about 35 x 25 mm, with the amplifier circuit"
+  mass 7 g
+  color "#3f7a4d"
+  param x = 35 mm in 20..36 mm "Length"
+  param y = 25 mm in 20..27 mm "Width"
+  sketch plan on xy { outline = rect(x, y, corner: 0.5 mm) }
+  board = extrude(plan, 1.6 mm)
+  // rough: the chip in its socket. The small parts around it are left out.
+  sketch chip_plan on board.top { chip = rect(10 mm, 8 mm) }
+  chip = extrude(chip_plan, 9 mm)
+  frame foot = place(board.bottom, at: [0, 0])
+}
