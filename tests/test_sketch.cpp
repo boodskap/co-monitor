@@ -23,6 +23,11 @@ static struct Circuit {
   double offset = 0;                    // error of the two amplifiers together, V
   double across = 0;                    // voltage of the cell's inner capacitor
   double out = 0.33;
+  // Between the amplifier and D0: 10 k, and the radio board's 10 k to the supply if D0 was not cut
+  bool cut = true, wired = true;
+  double pullUp = 10000, pullDown = 13000;  // the chip's own pull-down is 11 k to 16 k by its sheet
+  bool pulledDown = false;
+  double d0 = 0.33;
 
   void step(double seconds) {
     const double supply = 3.3, feedback = 100000, series = 220 + cellOhms;
@@ -42,6 +47,9 @@ static struct Circuit {
       out = limited;
       node = (out / feedback + behind * gCell) / (1 / feedback + gCell + gGround);
     }
+    // 100 nF on D0 settles within milliseconds, so it is steady at the end of a step
+    const double gOut = wired ? 1e-4 : 0, gUp = cut ? 0 : 1 / pullUp, gDown = pulledDown ? 1 / pullDown : 0;
+    if (gOut + gUp + gDown > 0) d0 = (out * gOut + supply * gUp) / (gOut + gUp + gDown);
     if (cell) across += ((node - behind) * gCell - co) / farads * seconds;
   }
 } circuit;
@@ -50,9 +58,12 @@ void digitalWrite(uint8_t pin, uint8_t level) {
   if (pin == PIN_BUZZER) buzzing = level == BUZZER_ON;
   if (pin == PIN_BUTTON) pinLow = level == LOW;
 }
-void pinMode(uint8_t pin, uint8_t mode) { if (pin == PIN_BUTTON) pinOutput = mode == OUTPUT; }
+void pinMode(uint8_t pin, uint8_t mode) {
+  if (pin == PIN_BUTTON) pinOutput = mode == OUTPUT;
+  if (pin == PIN_CELL) circuit.pulledDown = mode == INPUT_PULLDOWN;
+}
 int digitalRead(uint8_t) { return pressed || (pinOutput && pinLow) ? LOW : HIGH; }
-int analogRead(uint8_t) { return static_cast<int>(circuit.out / 3.3 * 4096); }
+int analogRead(uint8_t) { return static_cast<int>(circuit.d0 / 3.3 * 4096); }
 
 static int failures = 0;
 #define CHECK(x) do { if (!(x)) { std::printf("FAILED line %d: %s\n", __LINE__, #x); failures++; } } while (0)
@@ -95,7 +106,8 @@ static void restart() {
   news = told = measured = {};
   everTold = testAsked = tellTest = false;
   pulseLeft = soundTestUntil = nextTest = 0;
-  pinOutput = false;
+  pinOutput = circuit.pulledDown = false;
+  nextWiringTest = wiringStep = 0;
   forget();
 }
 // Minutes until the alarm at a level, or -1 if it stays quiet for so long
@@ -243,6 +255,65 @@ int main() {
   CHECK(watch.alarm());
   setPpm(0); run(5 * kMinute);
   CHECK(!watch.alarm());
+
+  // D0 not cut before the boards were joined: a fault and a chirp within two minutes, never a level
+  // and no false alarm. The same for a broken wire. All with every pull-down that the sheet allows.
+  for (const double pull : {11000.0, 13000.0, 16000.0}) {
+    circuit.pullDown = pull;
+    for (const double up : {9500.0, 10500.0}) {
+      circuit.pullUp = up; circuit.cut = false; setPpm(0); restart(); run(2 * kMinute);
+      CHECK(watch.fault() == co::Fault::kWiring && heard.back().fault == 1);
+      run(60 * kMinute);
+      CHECK(starts >= 60 && starts <= 62 && sounded == starts);
+      for (const Told& t : heard) CHECK(t.alarm == 0 && t.co == -1);
+      // Some gas can't be told from none, so the fault has to stay. A lot of it still sounds the alarm.
+      setPpm(150); run(20 * kMinute);
+      CHECK(!watch.alarm() && heard.back().fault == 1 && heard.back().co == -1);
+      setPpm(400); run(3 * kMinute);
+      CHECK(watch.alarm() && heard.back().alarm == 1 && heard.back().fault == 1 && heard.back().co == -1);
+      setPpm(0); run(5 * kMinute);
+      CHECK(!watch.alarm() && watch.fault() == co::Fault::kWiring);
+      // Started in gas, it is a fault too
+      setPpm(300); restart(); run(2 * kMinute);
+      CHECK(heard.back().fault == 1);
+      circuit.cell = false; setPpm(0); restart(); run(10 * kMinute);
+      CHECK(watch.fault() == co::Fault::kWiring && !watch.alarm());
+      circuit.cell = true;
+    }
+    circuit.cut = true;
+    circuit.wired = false; restart(); run(2 * kMinute);
+    CHECK(heard.back().fault == 1 && heard.back().co == -1);
+    circuit.wired = true;
+    // With the cut, no level of gas looks like a fault, and the alarm is as fast as before
+    for (const double ppm : {0.0, 30.0, 300.0, 3000.0}) {
+      setPpm(ppm); restart(); run(4 * kMinute);
+      CHECK(watch.fault() == co::Fault::kNone);
+      run(4 * kMinute);
+      CHECK(watch.alarm() == (ppm >= 200) && watch.fault() == co::Fault::kNone);
+    }
+    setPpm(0); run(8 * kMinute);
+  }
+  circuit.pullDown = 13000; circuit.pullUp = 10000;
+  // The wire comes loose later: found within six hours, or two minutes after a press of the button
+  for (const bool byPress : {false, true}) {
+    restart(); run(10 * kMinute);
+    circuit.wired = false;  // the capacitor on D0 keeps the last voltage
+    if (byPress) press(300);
+    run(byPress ? 2 * kMinute : 363 * kMinute);
+    CHECK(watch.fault() == co::Fault::kWiring);
+    circuit.wired = true; run(3 * kMinute);
+    CHECK(watch.fault() == co::Fault::kNone);
+  }
+  // A resistance to the supply that appears while it runs, such as a bridge of solder, reads like a
+  // lot of gas. The alarm sounds and goes on, because the program does not silence it by itself.
+  circuit.cut = false; run(3 * kMinute);
+  CHECK(watch.alarm());
+  circuit.cut = true; run(8 * kMinute);
+  CHECK(!watch.alarm() && watch.fault() == co::Fault::kNone);
+  // Presses at any moment do not make it look miswired
+  for (int i = 0; i < 300; i++) { press(100 + 100 * (i % 7)); run(1000 + 1700 * (i % 23)); CHECK(!watch.miswired()); }
+  run(5 * kMinute);
+  CHECK(watch.fault() == co::Fault::kNone && !watch.alarm());
 
   // The harmless check in the README: 1000 uF stands for the cell, and 100 k to GND for the gas
   circuit.farads = 0.001; circuit.cellOhms = 0; circuit.across = 0;

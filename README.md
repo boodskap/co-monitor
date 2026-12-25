@@ -28,7 +28,7 @@ Behave as if the gas were real, also when you think that it is a false alarm. He
 - **Beeps by itself**, with or without the receiver. The alarm also runs while the radio is busy.
 - **Weighs level and time.** A high level sounds within about a minute, a lower one after 10 or 60 minutes. See [how it decides](#how-it-decides).
 - **Reports it** to the [LoRa Receiver](https://github.com/boodskap/lora-receiver), which can pass it on to [Boodskap](https://boodskap.io), an IoT platform. It can also report to a LoRaWAN gateway instead.
-- **Tests whether its cell is there**, every six hours and after a press of the button. If not, it chirps and reports `sensor_fault`.
+- **Tests whether its cell is there**, every six hours and after a press of the button. If not, it chirps and reports `sensor_fault`. It tests the wire to the cell's amplifier in the same way.
 - **Keeps the alarm on when the battery is low**, and chirps until you charge it. Only its reports stop early.
 - **Has a button** that tests the sound, the radio and the cell's connection, and silences an alarm for five minutes. It can't silence a reading of 200 ppm or more.
 
@@ -110,7 +110,19 @@ Also as a [PDF to print](docs/wiring_diagram.pdf).
 
 W is the working electrode, which some sheets call S, and C is the counter electrode. **Look up which pin is which in the sheet of the cell that you bought.** If they are swapped, the monitor can't notice the gas, and the self-test does not find that mistake.
 
-The radio board uses D1 to D5 and D8 to D10, so leave those free. The BAT pads are under the XIAO: solder that lead before the radio board covers them. The currents here are tiny, so clean the solder flux off the amplifier board.
+### Before you join the two boards
+
+> [!IMPORTANT]
+> **Cut the XIAO's D0 pin before you plug the XIAO and the radio board together.** The radio board has a 10 kΩ resistor from D0 to 3V3, and a small button from D0 to GND. Joined to D0, they spoil the reading: in clean air D0 sits at about 1.8 V instead of 0.33 V.
+
+1. Solder the battery lead to the BAT pads under the XIAO. The radio board covers them later.
+2. Find D0: the first pin on the left with the USB socket at the top. Cut it flush with its black strip, so that it can't enter the radio board. If the strip is not soldered on yet, pull that one pin out of it instead.
+3. Solder the wire for D0 to the XIAO itself.
+4. Plug the boards together. **Check with a meter, with no battery and no USB, and before anything else is wired to D0:** it must not show about 10 kΩ between D0 and 3V3. If it does, the pin still touches the radio board.
+
+This comes from the maker's circuit drawings, and we have not measured it on a real board. The program tests the connection too, ten seconds after it starts and then again and again. If the pin was not cut, it chirps every minute, reports `sensor_fault` and gives no level.
+
+The radio board uses D1 to D5 and D8 to D10, so leave those free. The currents here are tiny, so clean the solder flux off the amplifier board.
 
 ## Loading the firmware
 
@@ -130,7 +142,7 @@ It beeps once when it starts. If it beeps all the time instead, your buzzer boar
 
 Do this on the table, **before** you plug in the cell. A capacitor and a resistor take its place, so there is no gas. It tests the electronics, the program and the radio. It does **not** show that the cell notices carbon monoxide.
 
-1. Put the 1000 µF capacitor into the cell's two sockets, plus side to W. Connect the battery pack. With a meter, D0 should be at about 0.33 V.
+1. Put the 1000 µF capacitor into the cell's two sockets, plus side to W. Connect the battery pack. With a meter, D0 should be at about 0.33 V. If it is at about 1.8 V, the D0 pin was not cut: see [Wiring](#before-you-join-the-two-boards).
 2. Wait six minutes. The receiver shows `co_ppm` 0 and no `sensor_fault`.
 3. Connect 100 kΩ from the W socket to GND. After about a minute the alarm sounds, and the receiver shows `co_alarm` and about 220 ppm. The button can't silence it, because that is over 200.
 4. Take the resistor away. The alarm ends after three to four minutes.
@@ -175,7 +187,7 @@ It reports every half hour, at once when something changes, and every two minute
 | Name | Meaning |
 |---|---|
 | `co_alarm` | the alarm is on |
-| `sensor_fault` | the cell is missing, or its signal goes the wrong way |
+| `sensor_fault` | the cell is missing, its signal goes the wrong way, or the connection to D0 is wrong |
 | `co_ppm` | a cautious estimate, up to 1000. Less than 10 is within the circuit's error and shows as 0. Left out during a fault and in the first five minutes |
 | `battery_mv`, `battery_low` | its battery |
 
@@ -194,7 +206,7 @@ There is no setting that turns the sound off. Change these on the receiver's web
 |---|---|
 | Four beeps, a pause, and again | Carbon monoxide alarm. The same for four seconds after a press of the button is the test |
 | A chirp every 10 seconds | An alarm that you have silenced. It sounds again after five minutes, or if the reading doubles or reaches 200 ppm |
-| A chirp every minute | The cell is missing or connected wrongly. **It can't warn now** |
+| A chirp every minute | The cell is missing or connected wrongly, or the D0 pin was not cut. **Don't count on a warning now** |
 | Two chirps every minute | The battery is low |
 
 ## Using a LoRaWAN gateway
@@ -228,9 +240,11 @@ Time below a level counts back, so a short draught does not start it anew. The a
 
 For the self-test, the program shifts the voltage on the cell by about 3 mV for half a second. A cell that is there answers with a current. How strongly a real ME2-CO answers is not published. In our simulation the test worked with cells from 1 mF to 500 mF, and a real one still has to confirm it.
 
+To test the connection to D0, the program switches on a weak resistor to GND inside the chip for a tenth of a second. The voltage then falls by a known share, and by less if the radio board's resistor is connected too. During such a fault the program gives no level. It sounds the alarm only for a voltage so high that it would mean a lot of gas either way. A running alarm is never stopped by this test. A real board still has to confirm it too.
+
 ## Battery
 
-About **a year** on a charge, by calculation: roughly 3 to 4 mAh a day from about 1500 usable mAh, less what the cell loses by itself. This is not measured. Much depends on your buzzer board: if it has a light that stays on, remove that light, or the pack lasts only weeks. Alarms and a receiver that is out of reach also shorten it.
+About **a year** on a charge, by calculation: roughly 3 to 4 mAh a day from about 1500 usable mAh, less what the cell loses by itself. This is not measured. Much depends on your buzzer board: if it has a light that stays on, remove that light, or the pack lasts only weeks. Alarms and a receiver that is out of reach also shorten it. So does a D0 pin that was not cut: the resistor on the radio board then takes about 3.6 mAh a day more, and the charge lasts only about half as long.
 
 **When it chirps twice a minute, swap in a charged second pack at once.** Don't leave the monitor without a pack while one charges. The words "NO PACK = NO ALARM" under the pack are there to remind you. When the pack is empty, the unit goes silent. To take the pack out, press the button at its end toward the pack, and lift that end. To put one in, tabs in first, then press the other end down until it clicks. You can also charge the pack in its place.
 

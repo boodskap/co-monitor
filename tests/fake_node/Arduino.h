@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <string.h>
 
-enum { LOW, HIGH, INPUT, OUTPUT, INPUT_PULLUP, D0 = 0, D6 = 6, D7 = 7, AR_VDD4, AR_INTERNAL_3_0 };
+enum { LOW, HIGH, INPUT, OUTPUT, INPUT_PULLUP, INPUT_PULLDOWN, D0 = 0, D6 = 6, D7 = 7, AR_VDD4, AR_INTERNAL_3_0 };
 void pinMode(uint8_t pin, uint8_t mode);
 inline void analogReference(int) {}
 extern uint32_t fakeMs;

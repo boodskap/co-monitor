@@ -38,7 +38,21 @@ inline float toPpm(float share, float feedbackOhms, float nanoampsPerPpm) {
 // While the test pulse is on, the cell pulls the output down. Without a cell it hardly moves.
 inline bool cellAnswered(float before, float during) { return before - during >= kPulseDrop || during < 0.02f; }
 
-enum class Fault : uint8_t { kNone, kNoCell, kNegative };
+// The radio board has 10 k from D0 to the supply, so the XIAO's D0 pin must be cut before the boards
+// are joined. To find out whether it was, the program switches on the chip's own pull-down (11 k to
+// 16 k) for a moment. Behind the amplifier's 10 k alone, the voltage falls to 0.52 to 0.62 of what it
+// was, whatever the level of gas. With the radio board's resistor too, it stays above 0.68. If the
+// wire to D0 is broken, it falls to nothing.
+constexpr float kPulledLeast = 0.4f, kPulledMost = 0.65f;
+constexpr float kPulledFrom = 0.03f;   // a voltage below this is a fault in any case
+// Without the cut, clean air gives 0.55 instead of 0.1. More than this is a lot of gas in either case.
+constexpr float kSurelyGas = 0.62f;
+
+inline bool wiringFits(float before, float pulled) {
+  return before >= kPulledFrom && pulled >= kPulledLeast * before && pulled <= kPulledMost * before;
+}
+
+enum class Fault : uint8_t { kNone, kNoCell, kNegative, kWiring };
 
 // True once a condition has lasted long enough.
 class Lasting {
@@ -91,6 +105,8 @@ class Watch {
       freshAt_ = now;
       ppm_ = share >= kFull ? kMostPpm : toPpm(share, feedbackOhms, nanoampsPerPpm);
       if (ppm_ > kMostPpm) ppm_ = kMostPpm;
+      // With a wrong connection to D0 the figure means nothing, except when it is very high.
+      if (miswired()) ppm_ = share >= kSurelyGas ? kMostPpm : 0;
     }
 
     // The setting moves the slow level. The two fast ones can be made stricter, but not laxer.
@@ -112,12 +128,18 @@ class Watch {
 
   // What a test pulse has shown. One miss may be chance, so it takes two in a row.
   void tested(bool answered) { misses_ = answered ? 0 : misses_ < 2 ? misses_ + 1 : 2; }
+  // The same for the connection to D0
+  void wiringTested(bool fits) { misfits_ = fits ? 0 : misfits_ < 2 ? misfits_ + 1 : 2; }
 
   bool settled() const { return settled_; }
   bool alarm() const { return alarm_; }
   bool hushed() const { return hushed_; }
   float ppm() const { return ppm_; }
-  Fault fault() const { return misses_ >= 2 ? Fault::kNoCell : negativeFault_ ? Fault::kNegative : Fault::kNone; }
+  bool miswired() const { return misfits_ >= 2; }
+  Fault fault() const {
+    if (miswired()) return Fault::kWiring;
+    return misses_ >= 2 ? Fault::kNoCell : negativeFault_ ? Fault::kNegative : Fault::kNone;
+  }
   bool missedOne() const { return misses_ > 0; }
   // The level to report. Only if hasPpm().
   bool hasPpm() const { return settled_ && fault() == Fault::kNone; }
@@ -134,7 +156,7 @@ class Watch {
   uint32_t startedAt_ = 0, lookedAt_ = 0, freshAt_ = 0, disturbedAt_ = 0, hushedAt_ = 0;
   float ppm_ = 0, hushedPpm_ = 0;
   bool settled_ = false, disturbed_ = false, alarm_ = false, hushed_ = false, negativeFault_ = false;
-  uint8_t misses_ = 0;
+  uint8_t misses_ = 0, misfits_ = 0;
   Exposure slow_, medium_, fast_;
   Lasting low_, negative_;
 };
