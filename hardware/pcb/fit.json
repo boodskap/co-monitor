@@ -1,0 +1,5 @@
+{
+ "case": "../co_monitor.step",
+ "z": 4.5,
+ "ignore": ["Controller and LoRa radio", "Buzzer board", "Amplifier board"]
+}

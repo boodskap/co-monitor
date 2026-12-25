@@ -26,12 +26,12 @@ assembly "Carbon monoxide monitor" {
   frame radio_at = place(origin: [23 mm, 58.5 mm, 2.2 mm], z: [0, 0, 1], x: [0, -1, 0])
   joint radio_in = fixed(radio_at, radio.foot)
   // The buzzer board lies under the slots in the lid
-  frame buzzer_at = place(origin: [-16.5 mm, 51.5 mm, 2.2 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame buzzer_at = place(origin: [-16.5 mm, 53.2 mm, 2.2 mm], z: [0, 0, 1], x: [0, 1, 0])
   joint buzzer_in = fixed(buzzer_at, buzzer.foot)
   // The cell stands in its own vented chamber
   joint sensor_in = fixed(case.sensor_seat, sensor.foot)
   // The amplifier board lies flat beside the chamber
-  frame board_at = place(origin: [15.8 mm, 83 mm, 3.8 mm], z: [0, 0, 1])
+  frame board_at = place(origin: [15.8 mm, 83 mm, 4.6 mm], z: [0, 0, 1])
   joint board_in = fixed(board_at, board.foot)
   // The bar turns away from the thumb's end of the pack
   frame lock_at = place(origin: [6 mm, 45.8 mm, 23.6 mm], z: [0, 0, 1], x: [cos(turn), 0 - sin(turn), 0])

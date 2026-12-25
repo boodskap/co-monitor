@@ -89,6 +89,12 @@ part "Case" {
   lock_post = extrude(lock_post_plan, 19.6 mm)
   lock_pilot = hole(lock_post.top, at: [[6 mm, 45.8 mm]], d: 2.6 mm, depth: 12 mm)
 
+  // Four posts for a circuit board, with M2 x 5 mm screws. Hand-wired units don't use them.
+  let board_at = [[29.6 mm, 43.9 mm], [-21 mm, 43.9 mm], [36 mm, 86 mm], [3.2 mm, 94 mm]]
+  sketch board_posts_plan on electronics_bay.floor { posts = repeat(circle(d: 5 mm), at: board_at) }
+  board_posts = extrude(board_posts_plan, 2.5 mm)
+  board_pilots = hole(board_posts.top, at: board_at, d: 1.6 mm, depth: 3.8 mm)
+
   // Posts for the lid's screws
   let posts = [[-36.2 mm, 44.4 mm], [36.2 mm, 44.4 mm], [-36.2 mm, 38 mm + room], [36.2 mm, 38 mm + room]]
   sketch posts_plan on electronics_bay.floor { posts = repeat(rect(6.6 mm, 6.6 mm), at: posts) }
@@ -111,9 +117,9 @@ part "Case" {
   seat_bore = cut(seat_bore_plan, depth: 5 mm)
   sketch pins_bore_plan on collar.top { bore = circle(d: sensor_d - 3 mm, center: sensor_at) }
   pins_bore = cut(pins_bore_plan, depth: 13 mm)
-  // Way out for the cell's wires, through the collar and under the chamber's wall
-  sketch wires_plan on xz(-59 mm) { way = rect(8 mm, 5 mm, center: [-24.5 mm, 4.5 mm]) }
-  wires_way = cut(wires_plan, depth: 10 mm)
+  // Way out for the cell's wires, through the collar and under the chamber's side wall
+  sketch wires_plan on yz(-9 mm) { way = rect(5 mm, 5 mm, center: [69.4 mm, 4.5 mm]) }
+  wires_way = cut(wires_plan, depth: 11 mm)
   // Vents in the two outer walls of the chamber
   sketch far_vents_plan on xz(-(41.2 mm + room - 1 mm)) { slots = repeat(rect(2 mm, 12 mm, corner: 0.9 mm), at: [[-30 mm, 11 mm], [-26 mm, 11 mm], [-22 mm, 11 mm], [-18 mm, 11 mm], [-14 mm, 11 mm]]) }
   far_vents = cut(far_vents_plan, depth: 10 mm)

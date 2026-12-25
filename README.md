@@ -49,7 +49,7 @@ Behave as if the gas were real, also when you think that it is a false alarm. He
 
 ![Exploded view of the carbon monoxide monitor with every part named](docs/images/exploded.png)
 
-The pictures are drawn from the 3D model. Small details on the bought boards are simplified, and wires, screws and the spring contacts are left out. The cutaway leaves out the turning bar too.
+The pictures are drawn from the 3D model and show the hand-wired version. A [circuit board](#circuit-board) can take the place of its wiring. Small details on the bought boards are simplified, and wires, screws and the spring contacts are left out. The cutaway leaves out the turning bar too.
 
 ## Parts and cost
 
@@ -72,12 +72,16 @@ About **₹3,600** before delivery, if you have a phone charger and cable. Price
 | Wire, heat-shrink tube, foam and mounting tape, epoxy, 3 wall screws of 4 mm with plugs that suit your wall. Heads at most 7.5 mm wide and 3 mm high | 185 (est.) |
 | For the check: a 1000 µF capacitor and one more 100 kΩ resistor | 15 (est.) |
 
+With the [circuit board](#circuit-board), leave out the MCP6042, the buzzer board, the loose resistors and capacitors, and the prototype board. Its own parts are in the [parts list](hardware/pcb/fabrication/co_monitor_parts_list.csv). Four M2 × 5 mm screws hold it.
+
 **Why this cell?** Carbon monoxide alarms commonly use electrochemical cells. They need no heating, so a battery lasts long, unlike with a heated MQ-7. A ready, factory-calibrated module (DFRobot SEN0466) was about ₹13,000 in India, and its 5 mA would empty this pack in under two weeks.
 
 ## Printing
 
 > [!TIP]
 > Measure the cell, the spring contacts, the boards and the battery before you print. Their sellers do not state every size, and we could not open the cell's data sheet to check its pins. If yours differ, change `sensor_d`, `contact_l` and `contact_w` in [`case.part.txt`](hardware/source/case.part.txt) and `board_l` in [`pack.part.txt`](hardware/source/pack.part.txt). The pack is made for a cell of 50 × 34 × 10 mm and leaves about 2 mm above it, because these cells vary and swell a little with age. Do not press in a larger one.
+
+**Print one pack first and try its latch,** because the way it lets go was calculated and not tried.
 
 PETG, 4 walls, 0.2 mm layers. Not PLA: the battery's charger gets warm and the latch bends often. Nothing should need supports, and the files already lie the right way up. The roof of the vents bridges 23 mm.
 
@@ -92,7 +96,7 @@ PETG, 4 walls, 0.2 mm layers. Not PLA: the battery's charger gets warm and the l
 [`co_monitor_plate.3mf`](hardware/co_monitor_plate.3mf) holds all five together, set to PETG, and [`co_monitor.step`](hardware/co_monitor.step) is for changing them in a CAD program. The pack is the same as in our other indoor sensors.
 
 > [!IMPORTANT]
-> **Files from before 25 December 2026, 23:00 India time are out of date.** Their latch was weak, their pack shell had no holes for the cover's screws, and their case could crack at a pull. Print all parts again and do not mix them.
+> **Use only files whose `case.stl` has four small posts on the floor for a circuit board.** All earlier ones are out of date, also those that said 23:00 India time on 25 December 2026. In those, the holes for the pack cover's screws are missing or too short, and the latch may not let go. Print all parts again and do not mix them.
 
 ### Will it hold?
 
@@ -100,9 +104,9 @@ We simulated the printed parts in PETG at 40 °C. The number says how many times
 
 | Load | Weakest part | Times |
 |---|---|---|
-| 2 kg pull at the top of the lid | case | 3.9 |
+| 2 kg pull at the top of the lid | case | 4.0 |
 | 2 kg pull at the pack, bar closed | case / bar | 3.0 / 4.2 |
-| 2 kg pull at the pack, bar open | case at the tabs / pack tabs / pack cover / case at the latch | 2.2 / 2.4 / 2.6 / 3.2 |
+| 2 kg pull at the pack, bar open | case at the tabs / pack's catch (rough) / pack tabs / pack cover / case at the latch | 2.2 / 2.3 / 2.4 / 2.6 / 3.2 |
 | A light pull and its own weight for ten years, bar closed | case / bar | 12 / 16 |
 
 These are computer estimates, not a test, and nothing has been printed. They leave out the screws, the wall and its plugs, falls, wear of the latch, and places hotter than 40 °C. A poor print can be less than half as strong, and then a 2 kg pull at the pack can break the case.
@@ -143,6 +147,44 @@ This comes from the maker's circuit drawings, and we have not measured it on a r
 
 The radio board uses D1 to D5 and D8 to D10, so leave those free. The currents here are tiny, so clean the solder flux off the amplifier board.
 
+## Circuit board
+
+![Top and bottom of the circuit board, without the two radio boards](docs/images/pcb.png)
+
+![The circuit board with the two radio boards, the buzzer and the plugs](docs/images/pcb_assembled.png)
+
+The board replaces the wiring above. The radio boards are the same bought ones, and the program does not change. The pictures of them are simplified.
+
+> [!IMPORTANT]
+> This board has been designed and checked on a computer only. Nobody has made or tested one. Have someone qualified review it before you order it.
+
+The circuit is the one of the wiring diagram, with these differences:
+
+- Two single amplifiers (MCP6041) take the place of the double MCP6042.
+- The buzzer is a 12 mm active 3 V one on the board, switched by a transistor. We do not know whether it is as loud as the buzzer board. It has no light that drains the battery.
+- A transistor keeps a reversed battery away from the XIAO.
+- **D0 is not joined to the radio board, so don't cut the XIAO's D0 pin.** Never plug the radio board straight onto the XIAO when you use this board.
+
+**To order it,** upload [`co_monitor_gerbers.zip`](hardware/pcb/fabrication/co_monitor_gerbers.zip) to a board maker: 2 layers, 1.6 mm thick, lead-free finish. The maker can also fit the small flat parts, from the [parts list](hardware/pcb/fabrication/co_monitor_parts_list.csv) and the [placement file](hardware/pcb/fabrication/co_monitor_placement.csv). Choose the shop part numbers yourself, and check each part's direction in the maker's preview. The [schematic](hardware/pcb/fabrication/co_monitor_schematic.pdf) and the [assembly drawing](hardware/pcb/fabrication/co_monitor_assembly_drawing.pdf) show the rest. The KiCad 9 project is in [`hardware/pcb`](hardware/pcb).
+
+**To build it:**
+
+1. Solder the small parts, or have the maker do it. Then solder the plugs' sockets and the buzzer by hand, with the buzzer's plus at the + mark. Clean off the flux, above all round U3 and U4.
+2. Solder a short stiff wire to each BAT pad under the XIAO, standing straight down. Plus and minus are marked on the XIAO and on the board. Put the XIAO on, with the wires through the two inner holes. Check that they touch nothing else, solder the 14 pins and then the two wires, and cut them short.
+3. Solder two rows of 7 pins for the LoRa board. Plug it on **face down, with its own small button at the end marked BUTTON next to "LoRa FACE DOWN"**. The wrong way round puts the supply on the wrong pins. Fit the antenna.
+4. Before the battery goes near it, check with a meter that BAT+ and GND, 3V3 and GND, and 5V and GND are not joined.
+5. Power it from USB first, without the battery, and load the program. Then check the battery plug with a meter, plus to +, and plug it in without USB.
+
+| Plug | Type | Goes to |
+|---|---|---|
+| BATTERY, J1 | JST PH, 2 pins | The spring contacts in the case. Plus to + |
+| BUTTON, J2 | JST XH, 2 pins | The test button, either way round |
+| CO CELL, J3 | JST XH, 3 pins | The two pin sockets of the cell: W to W, C to C. The middle pin is GND and stays empty |
+
+**In the case,** four posts carry the board, each with an M2 × 5 mm screw. A longer screw comes through the floor. Cut the soldered pins under the board to 2 mm or less. Drive in the three wall screws before you plug in the wires of the cell, so that you can still reach the one beside the board. All other steps of [putting it together](#putting-it-together) stay the same. In the 3D model the board fits without touching anything else.
+
+**Measure before you order:** we have not confirmed the height of the LoRa board's sockets (8.5 mm assumed), the thickness of both radio boards (1.2 mm), the buzzer's pins (7.6 mm apart), or the pin orders of the SS8550 (1 B, 2 E, 3 C) and the MCP6041 (1 out, 2 GND, 3 +in, 4 −in, 5 supply). Compare them with the sheets of the parts that you buy.
+
 ## Loading the firmware
 
 The program loads from the Arduino IDE over USB-C, before you close the case. **Fit the antenna before you power the radio.**
@@ -161,7 +203,7 @@ It beeps once when it starts. If it beeps all the time instead, your buzzer boar
 
 Do this on the table, **before** you plug in the cell. A capacitor and a resistor take its place, so there is no gas. It tests the electronics, the program and the radio. It does **not** show that the cell notices carbon monoxide.
 
-1. Put the 1000 µF capacitor into the cell's two sockets, plus side to W. Connect the battery pack. With a meter, D0 should be at about 0.33 V. If it is at about 1.8 V, the D0 pin was not cut: see [Wiring](#before-you-join-the-two-boards).
+1. Put the 1000 µF capacitor into the cell's two sockets, plus side to W. Connect the battery pack. With a meter, D0 should be at about 0.33 V. If it is at about 1.8 V, D0 is joined to the radio board: see [Wiring](#before-you-join-the-two-boards).
 2. Wait six minutes. The receiver shows `co_ppm` 0 and no `sensor_fault`.
 3. Connect 100 kΩ from the W socket to GND. After about a minute the alarm sounds, and the receiver shows `co_alarm` and about 220 ppm. The button can't silence it, because that is over 200.
 4. Take the resistor away. The alarm ends after three to four minutes.
@@ -180,8 +222,8 @@ If a step goes differently, do not use the unit until you have found out why. Ne
 2. Glue the spring half of the contacts into the case's tower, with its wires led out through the opening.
 3. Wire the pack: cell red to B+, black to B−, OUT+ and OUT− to the flat half of the contacts. Keep the cell's bare wires apart all the time, and do not solder onto the cell itself.
 4. **Before you glue the pack's contacts, check with a meter that plus meets plus, and that the magnets attract.** Let this half find its place on the other one, and then glue it. Screw on the pack's cover, and charge the pack until its light shows that it is full.
-5. Solder short wires to the two pin sockets, insulate them, and mark W and C. Lead them through the collar and out under the chamber's wall.
-6. Stick in the amplifier board, the buzzer under its slots, and the radio. Keep the antenna flat along the outer wall, away from the battery and outside the cell's chamber.
+5. Solder short wires to the two pin sockets, insulate them, and mark W and C. Lead them through the collar and out under the chamber's side wall.
+6. Stick in the amplifier board, the buzzer under its slots, and the radio, or screw in the [circuit board](#circuit-board) in their place. If one of the small posts on the floor is in the way of your own boards, cut it off. Keep the antenna flat along the outer wall, away from the battery and outside the cell's chamber.
 7. Do the check above. Then push the sockets onto the cell's pins, W to W, and stand the cell in the collar with its opening up. If it is loose, put a turn of tape round its base.
 8. Fit the button into the lid.
 9. Screw the case to the wall with all three screws, with the lid still off: two behind the pack, and one beside the amplifier board. Drive them in fully, so that their heads can't press on the battery. Then screw the lid on. Its vents keep the cell from falling out.
@@ -292,7 +334,7 @@ It is meant as a starting point that a company can take further. A carbon monoxi
 - **Calibrate every unit** with a certified gas mixture, or use a cell whose own sensitivity is printed on it, as Figaro does with its TGS5141. Correct for temperature.
 - **Make failure visible:** count the cell's life down to a fixed end, keep a small reserve that sounds when the pack is taken out, and add a light that shows that it works. Short the cell while there is no power, so that it settles faster.
 - **Make it louder,** at least as loud as the standard asks.
-- **Electronics and case:** one circuit board with the amplifier guarded against leakage and radio noise, encryption on the home link, and a flame-retardant plastic such as UL 94 V-0.
+- **Electronics and case:** one board with its own certified radio module in place of the two bought radio boards, the amplifier guarded against leakage and radio noise, encryption on the home link, and a flame-retardant plastic such as UL 94 V-0.
 - **Look into:** EN 50291-1 (carbon monoxide alarms for homes), EN 50292 (where to put them) and UL 2034. Ask BIS and a test laboratory what applies in India. Also WPC equipment type approval for the radio, BIS registration for the cell (IS 16046 Part 2), UN 38.3 for shipping lithium cells, and the rules for battery and electronic waste. Rules change, so ask for the current list.
 
 ## In this repository
@@ -301,7 +343,7 @@ It is meant as a starting point that a company can take further. A carbon monoxi
 |---|---|
 | [`firmware/co_monitor`](firmware/co_monitor) | The program. `co_monitor.ino`, `co_watch.h` and `converter.h` are about carbon monoxide. `sensor_node.h` and `sensor_link.h` are shared with other sensor products and come from the [receiver's repository](https://github.com/boodskap/lora-receiver) |
 | [`lorawan`](lorawan) | Payload formatter for The Things Stack and ChirpStack |
-| [`hardware`](hardware) | STL, 3MF and STEP files, and the source of the 3D model in `source` |
+| [`hardware`](hardware) | STL, 3MF and STEP files, the source of the 3D model in `source`, and the circuit board in `pcb`. `pcb/board.py` describes the board, and needs our board kit, which is not in this repository. The KiCad files work without it |
 | [`docs`](docs) | Wiring diagram and pictures |
 | [`tests`](tests) | Checks that need no hardware: `tests/run.sh` runs the program against a simulated cell and amplifier |
 
