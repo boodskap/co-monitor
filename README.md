@@ -11,9 +11,9 @@ A small box for the wall that beeps when its sensor reacts to carbon monoxide (C
 
 | Closed | Battery pack tipped out |
 |---|---|
-| ![The closed monitor: raised vents over the cell, a red test button, and the words CO and PROTOTYPE](docs/images/closed.png) | ![The battery pack tipped out of the case](docs/images/pack_out.png) |
+| ![The closed monitor: raised vents over the cell, a red test button, and the words CO and PROTOTYPE](docs/images/closed.png) | ![The turning bar set aside and the battery pack tipped out of the case](docs/images/pack_out.png) |
 
-The case is 83 × 101 × 24 mm, and 31 mm at the vents.
+The case is 84 × 101 × 24 mm, and 31 mm at the vents. A turning bar holds the battery pack in.
 
 ## If it sounds, or if people feel ill
 
@@ -49,7 +49,7 @@ Behave as if the gas were real, also when you think that it is a false alarm. He
 
 ![Exploded view of the carbon monoxide monitor with every part named](docs/images/exploded.png)
 
-The pictures are drawn from the 3D model. Small details on the bought boards are simplified, and wires, screws and the spring contacts are left out.
+The pictures are drawn from the 3D model. Small details on the bought boards are simplified, and wires, screws and the spring contacts are left out. The cutaway leaves out the turning bar too.
 
 ## Parts and cost
 
@@ -66,10 +66,10 @@ About **₹3,600** before delivery, if you have a phone charger and cable. Price
 | Active buzzer board, 3.3 to 5 V ([Robocraze](https://robocraze.com/products/active-buzzer-module)) | 25 |
 | TP4056 charger board, USB-C, with protection: B+, B−, OUT+ and OUT− pads ([Robocraze](https://robocraze.com/products/tp4056-battery-charger-c-type-module-with-protection-1)) | 18 |
 | Metal film resistors, 1 %: 220 Ω, 2 × 10 kΩ, 2 × 100 kΩ, 1 MΩ, 10 MΩ. Ceramic capacitors: 4 × 100 nF | 40 (est.) |
-| Prototype board with holes, cut to about 35 × 25 mm, an 8-pin chip socket, and two single pin sockets that fit the cell's pins | 40 (est.) |
-| M2.5 × 8 mm screws: 3 pan head, 4 countersunk | 30 (est.) |
-| About 80 g of PETG or ASA filament | 95 (est.) |
-| Wire, heat-shrink tube, foam and mounting tape, epoxy | 170 (est.) |
+| Prototype board with holes, cut to about 33 × 25 mm, an 8-pin chip socket, and two single pin sockets that fit the cell's pins | 40 (est.) |
+| Screws: 3 M2.5 × 8 mm pan head, 4 M2.5 × 8 mm countersunk, 1 M3 × 16 mm pan head | 35 (est.) |
+| About 90 g of PETG filament | 105 (est.) |
+| Wire, heat-shrink tube, foam and mounting tape, epoxy, 3 wall screws of 4 mm with plugs that suit your wall. Heads at most 7.5 mm wide and 3 mm high | 185 (est.) |
 | For the check: a 1000 µF capacitor and one more 100 kΩ resistor | 15 (est.) |
 
 **Why this cell?** Carbon monoxide alarms commonly use electrochemical cells. They need no heating, so a battery lasts long, unlike with a heated MQ-7. A ready, factory-calibrated module (DFRobot SEN0466) was about ₹13,000 in India, and its 5 mA would empty this pack in under two weeks.
@@ -79,14 +79,33 @@ About **₹3,600** before delivery, if you have a phone charger and cable. Price
 > [!TIP]
 > Measure the cell, the spring contacts, the boards and the battery before you print. Their sellers do not state every size, and we could not open the cell's data sheet to check its pins. If yours differ, change `sensor_d`, `contact_l` and `contact_w` in [`case.part.txt`](hardware/source/case.part.txt) and `board_l` in [`pack.part.txt`](hardware/source/pack.part.txt). The pack is made for a cell of 50 × 34 × 10 mm and leaves about 2 mm above it, because these cells vary and swell a little with age. Do not press in a larger one.
 
-PETG or ASA, 4 walls, 0.2 mm layers. Not PLA: the battery's charger gets warm and the latch bends often. Nothing should need supports, and the files already lie the right way up. The roof of the vents bridges 23 mm.
+PETG, 4 walls, 0.2 mm layers. Not PLA: the battery's charger gets warm and the latch bends often. Nothing should need supports, and the files already lie the right way up. The roof of the vents bridges 23 mm.
 
-| File in [`hardware/stl`](hardware/stl) | Copies |
-|---|---|
-| `case.stl`, `lid.stl` | 1 each |
-| `pack_shell.stl`, `pack_cover.stl` | 1 each. **Print and build a second pack**, so that you can swap them |
+| File in [`hardware/stl`](hardware/stl) | Copies | Infill |
+|---|---|---|
+| `case.stl` | 1 | 25 % |
+| `lid.stl` | 1 | 30 % |
+| `pack_shell.stl` | 1. **Print and build a second pack**, so that you can swap them | 30 % |
+| `pack_cover.stl` | 1, or 2 with a second pack | 60 % |
+| `pack_lock.stl`, the turning bar | 1 | 60 % |
 
-[`co_monitor_plate.3mf`](hardware/co_monitor_plate.3mf) holds all four together, set to PETG, and [`co_monitor.step`](hardware/co_monitor.step) is for changing them in a CAD program. The pack is the same as in our other indoor sensors.
+[`co_monitor_plate.3mf`](hardware/co_monitor_plate.3mf) holds all five together, set to PETG, and [`co_monitor.step`](hardware/co_monitor.step) is for changing them in a CAD program. The pack is the same as in our other indoor sensors.
+
+> [!IMPORTANT]
+> **Files from before 25 December 2026, 23:00 India time are out of date.** Their latch was weak, their pack shell had no holes for the cover's screws, and their case could crack at a pull. Print all parts again and do not mix them.
+
+### Will it hold?
+
+We simulated the printed parts in PETG at 40 °C. The number says how many times the load the part would carry before it gives way. We aimed for at least 2.
+
+| Load | Weakest part | Times |
+|---|---|---|
+| 2 kg pull at the top of the lid | case | 3.9 |
+| 2 kg pull at the pack, bar closed | case / bar | 3.0 / 4.2 |
+| 2 kg pull at the pack, bar open | case at the tabs / pack tabs / pack cover / case at the latch | 2.2 / 2.4 / 2.6 / 3.2 |
+| A light pull and its own weight for ten years, bar closed | case / bar | 12 / 16 |
+
+These are computer estimates, not a test, and nothing has been printed. They leave out the screws, the wall and its plugs, falls, wear of the latch, and places hotter than 40 °C. A poor print can be less than half as strong, and then a 2 kg pull at the pack can break the case.
 
 ## Wiring
 
@@ -164,9 +183,12 @@ If a step goes differently, do not use the unit until you have found out why. Ne
 5. Solder short wires to the two pin sockets, insulate them, and mark W and C. Lead them through the collar and out under the chamber's wall.
 6. Stick in the amplifier board, the buzzer under its slots, and the radio. Keep the antenna flat along the outer wall, away from the battery and outside the cell's chamber.
 7. Do the check above. Then push the sockets onto the cell's pins, W to W, and stand the cell in the collar with its opening up. If it is loose, put a turn of tape round its base.
-8. Fit the button into the lid and screw the lid on. Its vents keep the cell from falling out.
-9. Put the pack's two tabs into the slots, and press the other end down until it clicks.
-10. Press the button in fresh air. After a few minutes the receiver should show 0 ppm and no fault. If the monitor sounds in fresh air for more than ten minutes, take it out of use.
+8. Fit the button into the lid.
+9. Screw the case to the wall with all three screws, with the lid still off: two behind the pack, and one beside the amplifier board. Drive them in fully, so that their heads can't press on the battery. Then screw the lid on. Its vents keep the cell from falling out.
+10. Screw the bar onto the lid with the M3 × 16 screw, just tight enough that it still turns by hand but does not turn by itself.
+11. Turn the bar aside, toward the sound slots. Put the pack's two tabs into the slots, and press the other end in until it clicks. **Turn the bar over the pack.**
+12. Pull at the pack and at the lid by hand. Nothing may crack, move or come loose.
+13. Press the button in fresh air. After a few minutes the receiver should show 0 ppm and no fault. If the monitor sounds in fresh air for more than ten minutes, take it out of use.
 
 ### Where to put it
 
@@ -175,7 +197,7 @@ Carbon monoxide mixes with the air of a room, so the height matters less than th
 - In a room where fuel burns: on the wall at least 15 cm below the ceiling, above doors and windows, and 1 to 3 m away from the appliance to the side.
 - Where people sleep: at the height of their heads in bed.
 - Not in a bathroom or in steam, not next to a stove, window, fan or air conditioner, not behind a curtain, and not beside an inverter battery. For a gas geyser in a bathroom, the place is the room outside. The better answer is to have the geyser moved out of the bathroom.
-- Where children can't reach it. Two screws go through the back, behind the pack.
+- Where children can't reach it.
 
 ## Setting it up
 
@@ -246,7 +268,7 @@ To test the connection to D0, the program switches on a weak resistor to GND ins
 
 About **a year** on a charge, by calculation: roughly 3 to 4 mAh a day from about 1500 usable mAh, less what the cell loses by itself. This is not measured. Much depends on your buzzer board: if it has a light that stays on, remove that light, or the pack lasts only weeks. Alarms and a receiver that is out of reach also shorten it. So does a D0 pin that was not cut: the resistor on the radio board then takes about 3.6 mAh a day more, and the charge lasts only about half as long.
 
-**When it chirps twice a minute, swap in a charged second pack at once.** Don't leave the monitor without a pack while one charges. The words "NO PACK = NO ALARM" under the pack are there to remind you. When the pack is empty, the unit goes silent. To take the pack out, press the button at its end toward the pack, and lift that end. To put one in, tabs in first, then press the other end down until it clicks. You can also charge the pack in its place.
+**When it chirps twice a minute, swap in a charged second pack at once.** Don't leave the monitor without a pack while one charges. The words "NO PACK = NO ALARM" under the pack are there to remind you. When the pack is empty, the unit goes silent. To take the pack out, turn the bar aside and press the catch at the pack's end toward the pack. Hold the pack, and lift that end. To put one in, tabs in first, then press the other end down until it clicks, and **turn the bar over it again**. Print a part again if it has a crack or white marks. You can also charge the pack in its place.
 
 > [!WARNING]
 > - Charge the pack where you can see it, on a hard surface, at room temperature. Its charger board gets warm, so keep the slots open.

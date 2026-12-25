@@ -16,7 +16,8 @@ part "Battery pack shell" {
   sketch plan on xy(9.6 mm) { outline = rect(78 mm, 38.4 mm, center: [0, 19.6 mm], corner: 3 mm) }
   body = extrude(plan, top - 9.6 mm)
   soft = chamfer(edges(body.top, body.sides), 0.6 mm)
-  sketch inside_plan on xy(9.6 mm) { inside = rect(74.6 mm, 34.8 mm, center: [0.1 mm, 19.6 mm], corner: 1.4 mm) }
+  // Inner corners nearly square, so that the charger board's square corners have room
+  sketch inside_plan on xy(9.6 mm) { inside = rect(74.6 mm, 34.8 mm, center: [0.1 mm, 19.6 mm], corner: 0.6 mm) }
   inside = cut(inside_plan, depth: top - face - 9.6 mm, from: face - top + 9.6 mm)
 
   // Wall between the charger board and the battery, with a gap for the wires
@@ -34,6 +35,8 @@ part "Battery pack shell" {
   let post_at = [[-28 mm, 34.6 mm], [35.6 mm, 4.6 mm], [35.6 mm, 34.6 mm]]
   sketch posts_plan on xy(9.6 mm) { posts = repeat(circle(d: 5 mm), at: post_at) }
   posts = extrude(posts_plan, top - face - 9.6 mm)
+  sketch pilots_plan on xy(9.6 mm) { pilots = repeat(circle(d: 2.1 mm), at: post_at) }
+  pilots = cut(pilots_plan, depth: 9 mm, both: true)
 
   // Opening for the plug of a USB-C cable
   sketch usb_plan on xz(5 mm) { opening = rect(12.6 mm, 7.2 mm, center: [-28 mm, 17.6 mm], corner: 2 mm) }
@@ -53,7 +56,7 @@ part "Battery pack shell" {
   // It stands on the print bed, so its layers run along it and it needs no supports.
   sketch free_plan on xy(top + 1 mm) {
     side = rect(6 mm, 0.8 mm, center: [37 mm, 8.4 mm])
-    behind = rect(2.4 mm, 23 mm, center: [39 mm - latch_t - 1.2 mm, 19.5 mm])
+    behind = rect(2.4 mm, 23 mm, center: [39 mm - latch_t - 1.2 mm, 19.5 mm], corner: 1.1 mm)
   }
   freed = cut(free_plan, depth: 20 mm)
   // Thicken or thin the strip to its own size, and lift it off the cover

@@ -1,9 +1,9 @@
 {
  "model": "model.json",
  "out": "docs/images",
- "looks": {"pack": "blue", "cover": "blue", "sensor": "cream", "cell": "lipo", "charger": "board", "board": "board", "buzzer": "black", "button": "red", "radio": "xiao_radio"},
+ "looks": {"pack": "blue", "cover": "blue", "sensor": "cream", "cell": "lipo", "charger": "board", "board": "board", "buzzer": "black", "button": "red", "lock": "blue", "radio": "xiao_radio"},
  "cutaway": {
-  "hide": ["button"],
+  "hide": ["button", "lock"],
   "turn": {"x": 90},
   "cut": ["case", "lid", "pack", "cover"],
   "plane": {"axis": "z", "at": 19.2, "remove": "+"},
@@ -16,14 +16,16 @@
    "radio": ["XIAO + LoRa radio", "sends the alarm"],
    "cell": ["LiPo battery", "in the snap-out pack"],
    "charger": ["Charger board", "USB-C"],
-   "case": ["Printed case", "two screws behind the pack"],
+   "case": ["Printed case", "three wall screws"],
    "wall": ["Wall", "1 to 3 m from the appliance"]
   }
  },
  "exploded": {
-  "rows": ["button", "lid", ["sensor", "buzzer", "board", "radio"], "pack", ["cell", "charger"], "cover", "case"],
+  "shift": {"lock": [28, 0, 0]},
+  "rows": [["button", "lock"], "lid", ["sensor", "buzzer", "board", "radio"], "pack", ["cell", "charger"], "cover", "case"],
   "labels": {
    "button": ["Test button", "PBS-110"],
+   "lock": ["Turning bar", "printed, holds the pack"],
    "lid": ["Lid", "printed"],
    "sensor": ["Carbon monoxide cell", "ME2-CO, 20 mm"],
    "buzzer": ["Buzzer board", "active, 3.3 to 5 V"],
