@@ -1,0 +1,39 @@
+{
+ "model": "model.json",
+ "out": "docs/images",
+ "looks": {"pack": "blue", "cover": "blue", "sensor": "cream", "cell": "lipo", "charger": "board", "board": "board", "buzzer": "black", "button": "red", "radio": "xiao_radio"},
+ "cutaway": {
+  "hide": ["button"],
+  "turn": {"x": 90},
+  "cut": ["case", "lid", "pack", "cover"],
+  "plane": {"axis": "z", "at": 19.2, "remove": "+"},
+  "view": [0.35, -1, 0.3],
+  "scene": [{"name": "wall", "box": [190, 170, 6], "at": [0, 48, -3], "look": "wall"}],
+  "labels": {
+   "sensor": ["Carbon monoxide cell", "in its own vented chamber"],
+   "buzzer": ["Buzzer", "beeps by itself"],
+   "board": ["Amplifier board", "reads and tests the cell"],
+   "radio": ["XIAO + LoRa radio", "sends the alarm"],
+   "cell": ["LiPo battery", "in the snap-out pack"],
+   "charger": ["Charger board", "USB-C"],
+   "case": ["Printed case", "two screws behind the pack"],
+   "wall": ["Wall", "1 to 3 m from the appliance"]
+  }
+ },
+ "exploded": {
+  "rows": ["button", "lid", ["sensor", "buzzer", "board", "radio"], "pack", ["cell", "charger"], "cover", "case"],
+  "labels": {
+   "button": ["Test button", "PBS-110"],
+   "lid": ["Lid", "printed"],
+   "sensor": ["Carbon monoxide cell", "ME2-CO, 20 mm"],
+   "buzzer": ["Buzzer board", "active, 3.3 to 5 V"],
+   "board": ["Amplifier board", "MCP6042, hand-wired"],
+   "radio": ["XIAO nRF52840 + LoRa", "Wio-SX1262, 865 MHz"],
+   "pack": ["Battery pack shell", "printed, snaps out"],
+   "cell": ["LiPo battery", "1800 mAh, protected"],
+   "charger": ["Charger board", "TP4056, USB-C"],
+   "cover": ["Pack cover", "printed"],
+   "case": ["Case", "printed"]
+  }
+ }
+}

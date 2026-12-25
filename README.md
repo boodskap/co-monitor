@@ -43,6 +43,14 @@ Behave as if the gas were real, also when you think that it is a false alarm. He
 - **Wake everybody.** Its beeper is small, and we have not measured how loud it is.
 - **Warn in its first five minutes** after the pack goes in, while the cell settles.
 
+## How it fits together
+
+![Cutaway of the carbon monoxide monitor on a wall, with its front taken off: the cell in its vented chamber, the buzzer, the amplifier board and the radio above the battery pack](docs/images/cutaway.png)
+
+![Exploded view of the carbon monoxide monitor with every part named](docs/images/exploded.png)
+
+The pictures are drawn from the 3D model. Small details on the bought boards are simplified, and wires, screws and the spring contacts are left out.
+
 ## Parts and cost
 
 About **₹3,600** before delivery, if you have a phone charger and cable. Prices were in search results for Indian shops in December 2026, and those marked "est." are our estimates. The home receiver is separate and costs about ₹3,100. One receiver serves all your sensors.
