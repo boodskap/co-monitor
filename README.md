@@ -15,6 +15,10 @@ A small box for the wall that beeps when its sensor reacts to carbon monoxide (C
 
 The case is 84 × 101 × 24 mm, and 31 mm at the vents. A turning bar holds the battery pack in.
 
+![Top and bottom of the circuit board, without the two radio boards](docs/images/pcb.png)
+
+![The circuit board with the two radio boards, the buzzer and the plugs](docs/images/pcb_assembled.png)
+
 ## If it sounds, or if people feel ill
 
 Behave as if the gas were real, also when you think that it is a false alarm. Headache, dizziness, nausea, weakness and confusion are typical signs, and several people or pets feeling ill at once is a strong one.
@@ -151,9 +155,7 @@ The radio board uses D1 to D5 and D8 to D10, so leave those free. The currents h
 
 ## Circuit board
 
-![Top and bottom of the circuit board, without the two radio boards](docs/images/pcb.png)
-
-![The circuit board with the two radio boards, the buzzer and the plugs](docs/images/pcb_assembled.png)
+The pictures of the board are [at the top of this page](#carbon-monoxide-monitor).
 
 The board replaces the wiring above. The radio boards are the same bought ones, and the program does not change. The pictures of them are simplified.
 
