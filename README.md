@@ -169,7 +169,7 @@ The circuit is the one of the wiring diagram, with these differences:
 
 **To build it:**
 
-1. Solder the small parts, or have the maker do it. Then solder the plugs' sockets and the buzzer by hand, with the buzzer's plus at the + mark. Clean off the flux, above all round U3 and U4.
+1. Solder the small parts, or have the maker do it. Then solder the plugs' sockets and the buzzer by hand, with the buzzer's plus in the square hole, next to the + mark. Order files from before 26 December 2026 have that mark on the wrong side. Clean off the flux, above all round U3 and U4.
 2. Solder a short stiff wire to each BAT pad under the XIAO, standing straight down. Plus and minus are marked on the XIAO and on the board. Put the XIAO on, with the wires through the two inner holes. Check that they touch nothing else, solder the 14 pins and then the two wires, and cut them short.
 3. Solder two rows of 7 pins for the LoRa board. Plug it on **face down, with its own small button at the end marked BUTTON next to "LoRa FACE DOWN"**. The wrong way round puts the supply on the wrong pins. Fit the antenna.
 4. Before the battery goes near it, check with a meter that BAT+ and GND, 3V3 and GND, and 5V and GND are not joined.

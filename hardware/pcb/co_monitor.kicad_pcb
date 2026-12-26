@@ -7124,7 +7124,7 @@
 		)
 	)
 	(gr_text "+"
-		(at 142.574999 48 0)
+		(at 128.424999 48 0)
 		(layer "F.SilkS")
 		(uuid "19cb3406-7c3f-421a-af86-f4b5e0d53880")
 		(effects
