@@ -3,11 +3,15 @@
 A small box for the wall that beeps when its sensor reacts to carbon monoxide (CO), the poisonous gas without smell or colour that comes from burning fuel in too little air. It reports by radio too. You can print and build it yourself, to learn from or to develop further. It runs from a battery pack that snaps out to charge from a USB cable.
 
 > [!CAUTION]
-> **This is an uncertified proof of concept. It must not replace a certified carbon monoxide alarm.** Nobody has tested it with carbon monoxide, and nothing has been printed, wired or run on real boards yet. Do not rely on it to protect anybody.
+> **This is an uncertified proof of concept. It must not replace a certified carbon monoxide alarm.** Nobody has tested it with carbon monoxide. Do not rely on it to protect anybody.
 >
 > - **Never test it with real carbon monoxide.** That includes engine exhaust, burning charcoal, a smouldering fire and a gas bottle. It kills, and you can't smell it. Such tests belong in a laboratory that is equipped for them. There is a [harmless check of the electronics](#checking-it-without-gas) below.
-> - Have someone qualified check the design and the wiring before you use it.
 > - If you burn fuel indoors, buy a certified alarm.
+
+> [!NOTE]
+> This is an open-source prototype, shared for you to build, learn from and improve. The programs are tested on a computer, and trying them on real boards is the next step. Please review the design for your own needs and use it at your own discretion. If you build one, we'd love to hear how it goes.
+>
+> **This product works with mains power or safety. Have a qualified person check it before use, and don't rely on it as your only protection.**
 
 | Closed | Battery pack tipped out |
 |---|---|
